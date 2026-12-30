@@ -4,6 +4,13 @@ All notable changes to the C++ SDK (`emailvalidation`). The format follows [Keep
 Changelog](https://keepachangelog.com/en/1.1.0/) and the SDK uses [Semantic Versioning](https://semver.org/): a new
 vocabulary value, option or operation is a minor release; a removed or renamed public symbol is a major one.
 
+## [1.0.1] - 2026-12-30
+
+### Changed
+
+- The README's first bulk example waits for the job, saves the results and stops with an error when the job did not
+  complete. Only the version number changes in the code.
+
 ## [1.0.0] - 2026-12-30
 
 The first version. Header-only C++17 for POSIX systems.

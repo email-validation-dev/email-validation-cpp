@@ -17,7 +17,7 @@ use both.
 It is header-only. Copy the headers to your include path and link libcurl:
 
 ```bash
-git clone --depth 1 --branch v1.0.0 https://github.com/email-validation-dev/email-validation-cpp.git
+git clone --depth 1 --branch v1.0.1 https://github.com/email-validation-dev/email-validation-cpp.git
 sudo make -C email-validation-cpp install PREFIX=/usr/local
 c++ -std=c++17 app.cpp -lcurl -o app
 ```
@@ -28,7 +28,7 @@ Or let CMake fetch it (not tried with CMake yet):
 include(FetchContent)
 FetchContent_Declare(emailvalidation
   GIT_REPOSITORY https://github.com/email-validation-dev/email-validation-cpp.git
-  GIT_TAG v1.0.0)
+  GIT_TAG v1.0.1)
 FetchContent_MakeAvailable(emailvalidation)
 target_link_libraries(app PRIVATE emailvalidation::emailvalidation)
 ```
@@ -140,9 +140,23 @@ std::cout << client.status().status << '\n'; // operational, degraded or outage
 ## Bulk jobs
 
 ```cpp
-// create from a list (sent as JSON)
-const auto job = client.bulk().create(emailvalidation::BulkInput::emails(
-    {"accepted@sandbox.email-validation.org", "no_mailbox@sandbox.email-validation.org"}));
+#include <chrono>
+#include <stdexcept>
+
+const auto job = client.bulk().create(
+    emailvalidation::BulkInput::emails({"accepted@sandbox.email-validation.org", "catch_all@sandbox.email-validation.org"}));
+emailvalidation::WaitOptions wait;
+wait.timeout = std::chrono::hours(1);
+wait.on_progress = [](const emailvalidation::BulkJob &j) { std::cout << j.status << ' ' << j.processed << '\n'; };
+const auto done = client.bulk().wait(job.id, wait);
+if (done.status == emailvalidation::job_status::completed) {
+  // all rows, to a file, streamed, resumable: mail only the rows whose ev_action is "send"
+  std::cout << client.bulk().download(done.id, "results.csv") << " bytes\n";
+} else {
+  // failed, cancelled or expired; or still ready: it could not start, e.g. insufficient_credits
+  // (buy credits, then client.bulk().start(done.id))
+  throw std::runtime_error("job " + done.id + ": " + done.status + " (" + done.error_code.value_or("-") + ")");
+}
 ```
 
 Each example creates one job: copy one of them, not several (every create is a new job, and a job that starts uses
