@@ -1,0 +1,23 @@
+# add_subdirectory or FetchContent, then target_link_libraries(app PRIVATE emailvalidation::emailvalidation)
+cmake_minimum_required(VERSION 3.16)
+project(emailvalidation VERSION 1.0.0 LANGUAGES CXX)
+
+option(EMAILVALIDATION_NO_CURL "Leave the built-in libcurl transport out" OFF)
+option(EMAILVALIDATION_CURL_VENDOR_PATCHED "Accept an operating system's own, patched libcurl before 8.24.0" OFF)
+
+add_library(emailvalidation INTERFACE)
+add_library(emailvalidation::emailvalidation ALIAS emailvalidation)
+target_include_directories(emailvalidation INTERFACE
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>)
+target_compile_features(emailvalidation INTERFACE cxx_std_17)
+find_package(Threads REQUIRED)
+target_link_libraries(emailvalidation INTERFACE Threads::Threads)
+if(EMAILVALIDATION_NO_CURL)
+  target_compile_definitions(emailvalidation INTERFACE EMAILVALIDATION_NO_CURL)
+else()
+  find_package(CURL REQUIRED)
+  target_link_libraries(emailvalidation INTERFACE CURL::libcurl)
+  if(EMAILVALIDATION_CURL_VENDOR_PATCHED)
+    target_compile_definitions(emailvalidation INTERFACE EMAILVALIDATION_CURL_VENDOR_PATCHED)
+  endif()
+endif()
