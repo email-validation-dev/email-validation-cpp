@@ -416,8 +416,8 @@ public:
       if (code && contains(ERROR_CODES, *code)) {
         info.code = *code;
         const auto message = error["message"].as_string();
-        info.message = message && !quotes_key(*message) ? *message : *code;
-        if (auto id = error["request_id"].as_string(); id && !quotes_key(*id)) {
+        info.message = message && !quotes_request(*message) ? *message : *code;
+        if (auto id = error["request_id"].as_string(); id && !quotes_request(*id)) {
           info.request_id = std::move(id);
         }
       }
@@ -562,9 +562,9 @@ private:
       std::optional<Seconds> wait;
       try {
         Response response = send(request);
-        // a header that quotes the key is dropped: a request id goes into errors
+        // a header that quotes the key or an address is dropped: a request id goes into errors
         response.headers.erase(std::remove_if(response.headers.begin(), response.headers.end(),
-                                              [this](const Header &h) { return quotes_key(h.second); }),
+                                              [this](const Header &h) { return quotes_request(h.second); }),
                                response.headers.end());
         Answer answer(std::move(response), call_options.cancel);
         const int status = answer.status();
@@ -604,9 +604,12 @@ private:
     }
   }
 
-  /** Whether a text holds 12 characters of the key in a row, or a shorter key as a whole: a proxy in front of the API
-   * can repeat the request, and with it the key. */
-  bool quotes_key(std::string_view text) const {
+  /** Whether a text holds 12 characters of the key in a row, a shorter key as a whole, or an address (an @, or the
+   * %40 a URL has for it): a proxy in front of the API can repeat the request, and an error's text ends in logs. */
+  bool quotes_request(std::string_view text) const {
+    if (text.find('@') != std::string_view::npos || text.find("%40") != std::string_view::npos) {
+      return true;
+    }
     const std::string_view key = std::string_view(authorization_).substr(std::string_view("Bearer ").size());
     const std::size_t run = std::min<std::size_t>(key.size(), 12);
     for (std::size_t i = 0; i + run <= key.size(); i++) {

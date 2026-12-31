@@ -14,7 +14,7 @@
 namespace emailvalidation {
 
 /** The SDK's version, sent in the User-Agent header. */
-inline constexpr std::string_view VERSION = "1.0.1";
+inline constexpr std::string_view VERSION = "1.0.2";
 inline constexpr std::string_view DEFAULT_BASE_URL = "https://api.email-validation.org";
 /** EU data residency: the same API, validated and stored in the EU. */
 inline constexpr std::string_view EU_BASE_URL = "https://api-eu.email-validation.org";

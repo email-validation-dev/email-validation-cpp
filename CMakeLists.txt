@@ -1,6 +1,6 @@
 # add_subdirectory or FetchContent, then target_link_libraries(app PRIVATE emailvalidation::emailvalidation)
 cmake_minimum_required(VERSION 3.16)
-project(emailvalidation VERSION 1.0.1 LANGUAGES CXX)
+project(emailvalidation VERSION 1.0.2 LANGUAGES CXX)
 
 option(EMAILVALIDATION_NO_CURL "Leave the built-in libcurl transport out" OFF)
 option(EMAILVALIDATION_CURL_VENDOR_PATCHED "Accept an operating system's own, patched libcurl before 8.24.0" OFF)

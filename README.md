@@ -17,7 +17,7 @@ use both.
 It is header-only. Copy the headers to your include path and link libcurl:
 
 ```bash
-git clone --depth 1 --branch v1.0.1 https://github.com/email-validation-dev/email-validation-cpp.git
+git clone --depth 1 --branch v1.0.2 https://github.com/email-validation-dev/email-validation-cpp.git
 sudo make -C email-validation-cpp install PREFIX=/usr/local
 c++ -std=c++17 app.cpp -lcurl -o app
 ```
@@ -28,7 +28,7 @@ Or let CMake fetch it (not tried with CMake yet):
 include(FetchContent)
 FetchContent_Declare(emailvalidation
   GIT_REPOSITORY https://github.com/email-validation-dev/email-validation-cpp.git
-  GIT_TAG v1.0.1)
+  GIT_TAG v1.0.2)
 FetchContent_MakeAvailable(emailvalidation)
 target_link_libraries(app PRIVATE emailvalidation::emailvalidation)
 ```
